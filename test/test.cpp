@@ -154,7 +154,7 @@ TEST_CASE("BackPropagation on Model 1 : f = sigmoid(relu(x*w1+b1)*w2+b2)", "[tra
 
 
     auto f = BBGrade::sigmoid(BBGrade::relu(x*w1+b1)*w2+b2);
-    BBGrade::backPropagation<double>(f);    
+    BBGrade::backPropagation<double>(f);
     COMPARE(f.data(), 0.1824255238);
     COMPARE(f.gradient(), 1.0);
 

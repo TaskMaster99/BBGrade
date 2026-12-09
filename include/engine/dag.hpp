@@ -55,9 +55,9 @@ struct NodeInfo
             case OP::MUL        : return "*";
             case OP::DIV        : return "/";
             case OP::TANH       : return "tanh";
-            case OP::BIN_STEP   : return "bin_step";
-            case OP::ID         : return "identity";
-            case OP::SIG        : return "sigmoid";
+            case OP::BIN_STEP   : return "binst";
+            case OP::ID         : return "iden";
+            case OP::SIG        : return "sigm";
             case OP::RELU       : return "relu"; 
             case OP::LRELU      : return "lrelu";
             case OP::SILU       : return "silu";

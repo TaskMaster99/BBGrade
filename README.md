@@ -54,14 +54,19 @@ As of now, the engine includes:
 ## Example
 
 ```cpp
-BBGrade::NodeValue<double> x{2.0};
-BBGrade::NodeValue<double> y{-85.0};
-BBGrade::NodeValue<double> z{-3.0};
+    BBGrade::Node<double> x{2.0};
+    BBGrade::Node<double> w1{3.0};
+    BBGrade::Node<double> w2{-0.5};
+    BBGrade::Node<double> b1{-1.0};
+    BBGrade::Node<double> b2{1.0};
 
-auto f = x * y + z;
+
+    auto f = BBGrade::sigmoid(BBGrade::relu(x*w1+b1)*w2+b2);
+    BBGrade::backPropagation<double>(f);
+
 ```
 
-This defines the mathematical expression $f(x, y, z) = xy + z$.
+This defines the mathematical expression $f(x,w1,w2,b1,b2) = sigmoid(relu(x*w1+b1)w2+b2)$.
 
 Save the computation graph to a JSON file:
 

@@ -5,14 +5,15 @@
 
 int main()
 {
-    
     BBGrade::Node<double> x{2.0};
-    BBGrade::Node<double> y{-85.0};
-    BBGrade::Node<double> z{-3.0};
+    BBGrade::Node<double> w1{3.0};
+    BBGrade::Node<double> w2{-0.5};
+    BBGrade::Node<double> b1{-1.0};
+    BBGrade::Node<double> b2{1.0};
 
-    auto f = x*y + z;
 
-    BBGrade::smht.operator()<double,1.0,2.0,3.0,4.0>(f);
-    
+    auto f = BBGrade::sigmoid(BBGrade::relu(x*w1+b1)*w2+b2);
+    BBGrade::backPropagation<double>(f);
+
     toJson<double>(f);
 }
