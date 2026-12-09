@@ -1,7 +1,7 @@
 add_library(bbgrade INTERFACE)
 
 set(MY_HEADERS
-  ${CMAKE_CURRENT_SOURCE_DIR}/engine.hpp
+  ${CMAKE_CURRENT_SOURCE_DIR}/engine/core.hpp
   ${CMAKE_CURRENT_SOURCE_DIR}/neural_network.hpp
 )
 

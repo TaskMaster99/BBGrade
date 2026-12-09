@@ -6,17 +6,16 @@
 
 As of now, the engine includes:
 
-- Core `BBGrade::NodeValue<double>` structure to manage scalars, data storage, and accumulated gradients
-- Basic arithmetic & activation ops: addition (`+`), subtraction (`-`), and hyperbolic tangent (`tanh`)
-- Reverse-mode automatic backpropagation (`backward()`) over the DAG
+- Core `BBGrade::Node<T>` structure to manage scalars, data storage, and accumulated gradients
+- Basic arithmetic & activation ops: addition (`+`), subtraction (`-`), hyperbolic tangent (`tanh`) , ReLU (`relu`), SiLU (`silu`), LReLU (`lrelu`), smht (`smht`)
+- Backpropagation (`backPropagation()`) over a DAG
 - Basic `Neuron` skeleton structure representing the foundation for neural network layers
 
 ## Roadmap / Next Steps
 
 - Complete `Layer` and `MLP` (Multi-Layer Perceptron) structures on top of `Neuron`
 - Expand supported operations (multiplication `*`, division `/`, power `pow`, ReLU)
-- Add parameter collection and zeroing gradient utilities (`zero_grad()`)
-- Write unit tests and simple model training examples (e.g., fitting a binary classification problem or a simple scalar function)
+- Add parameter collection and zeroing gradient utilities
 
 ## Build
 

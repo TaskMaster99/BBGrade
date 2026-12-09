@@ -1,8 +1,8 @@
 #include <catch2/catch_test_macros.hpp>
 #include <catch2/matchers/catch_matchers_floating_point.hpp>
-#include "engine.hpp"
+#include "engine/activation.hpp"
+#include "engine/core.hpp"
 
-constexpr double epsilon = 10e-8;
 
 #define COMPARE(a, b)\
 {\
@@ -10,10 +10,10 @@ constexpr double epsilon = 10e-8;
 }\
 
 
-TEST_CASE( "Elementary Operations [ * + ]", "[NodeValue]" ) 
+TEST_CASE( "Elementary Operations [ * + ]", "[Node]" ) 
 {
-    BBGrade::NodeValue<double> x{2.0};
-    BBGrade::NodeValue<double> y{-8.0};
+    BBGrade::Node<double> x{2.0};
+    BBGrade::Node<double> y{-8.0};
 
     auto f = x+y;
     auto g= x*y;
@@ -33,11 +33,11 @@ TEST_CASE( "Elementary Operations [ * + ]", "[NodeValue]" )
 
 
 
-TEST_CASE( "Operations Combinaison", "[NodeValue]" ) 
+TEST_CASE( "Operations Combinaison", "[Node]" ) 
 {
-    BBGrade::NodeValue<double> x{2.0};
-    BBGrade::NodeValue<double> y{-8.0};
-    BBGrade::NodeValue<double> z{3.0};
+    BBGrade::Node<double> x{2.0};
+    BBGrade::Node<double> y{-8.0};
+    BBGrade::Node<double> z{3.0};
 
     auto f = x + y + z;
     auto g = x * y * z;
@@ -77,29 +77,28 @@ TEST_CASE( "Operations Combinaison", "[NodeValue]" )
 }
 
 
-TEST_CASE( "Backpropagation", "[NodeValue]" ) 
+TEST_CASE( "Backpropagation with elementary operation", "[train]" ) 
 {
-    BBGrade::NodeValue<double> x0{2.0};
-    BBGrade::NodeValue<double> y0{-8.0};
+    BBGrade::Node<double> x0{2.0};
+    BBGrade::Node<double> y0{-8.0};
     
 
-    BBGrade::NodeValue<double> x1{7.0};
-    BBGrade::NodeValue<double> y1{8.0};
+    BBGrade::Node<double> x1{7.0};
+    BBGrade::Node<double> y1{8.0};
 
-    BBGrade::NodeValue<double> x2{7.0};
-    BBGrade::NodeValue<double> y2{2.0};
-    BBGrade::NodeValue<double> z2{-1.0};
-    BBGrade::NodeValue<double> w2{3.0};
+    BBGrade::Node<double> x2{7.0};
+    BBGrade::Node<double> y2{2.0};
+    BBGrade::Node<double> z2{-1.0};
+    BBGrade::Node<double> w2{3.0};
 
     auto f0 = x0 + y0;
     auto f1 = x1 * y1;
 
-    //f(x,y,z, w) = (x + y * w)(x * y * z + w * y)
     auto f2 = (x2 + y2*w2)*(x2*y2*z2 + w2*y2);
 
-    backpropagation<double>(f0);
-    backpropagation<double>(f1);
-    backpropagation<double>(f2);
+    BBGrade::backPropagation<double>(f0);
+    BBGrade::backPropagation<double>(f1);
+    BBGrade::backPropagation<double>(f2);
 
     COMPARE(x0.gradient(), 1.0);
     COMPARE(y0.gradient(), 1.0);
@@ -111,7 +110,6 @@ TEST_CASE( "Backpropagation", "[NodeValue]" )
 
     COMPARE(f1.gradient(), 1.0);
 
-
     COMPARE(x2.gradient(), -34.0);
     COMPARE(y2.gradient(), -76.0);
     COMPARE(z2.gradient(), 182.0);
@@ -119,3 +117,52 @@ TEST_CASE( "Backpropagation", "[NodeValue]" )
 
     COMPARE(f2.gradient(), 1.0);
 }
+
+TEST_CASE("Activation Operation", "[train]")
+{
+    BBGrade::Node<double> a{2.0};
+    BBGrade::Node<double> b{-8.0};
+    BBGrade::Node<double> c{3.0};
+    BBGrade::Node<double> d{1.0};
+    BBGrade::Node<double> e{6.0};
+    BBGrade::Node<double> f{-73.0};
+
+    auto res0 = BBGrade::identity(a);
+    auto res1 = BBGrade::binary_step(b);
+    auto res2 = BBGrade::sigmoid(c);
+    auto res3 = BBGrade::smht.operator()<double, 2.0, -3.5, -7.0, 8.0>(d);
+    auto res4 = BBGrade::relu(d);
+    auto res5 = BBGrade::lrelu(e);
+    auto res6 = BBGrade::silu(f);
+
+    COMPARE(res0.data(), 2.0);
+    COMPARE(res1.data(), 0.0);
+    COMPARE(res2.data(), 0.9525741268);
+    COMPARE(res3.data(), -20624.9307486559905);
+    COMPARE(res4.data(), 1.0);
+    COMPARE(res5.data(), 6.0);
+    COMPARE(res6.data(), -1.4449*10e-30);   
+}
+
+TEST_CASE("BackPropagation on Model 1 : f = sigmoid(relu(x*w1+b1)*w2+b2)", "[train]")
+{
+    BBGrade::Node<double> x{2.0};
+    BBGrade::Node<double> w1{3.0};
+    BBGrade::Node<double> w2{-0.5};
+    BBGrade::Node<double> b1{-1.0};
+    BBGrade::Node<double> b2{1.0};
+
+
+    auto f = BBGrade::sigmoid(BBGrade::relu(x*w1+b1)*w2+b2);
+    BBGrade::backPropagation<double>(f);    
+    COMPARE(f.data(), 0.1824255238);
+    COMPARE(f.gradient(), 1.0);
+
+    COMPARE(x.gradient(), -0.2237196781);
+    COMPARE(w1.gradient(), -0.1491464521);
+    COMPARE(w2.gradient(), 0.7457322604);
+    COMPARE(b1.gradient(), -0.0745732260);
+    COMPARE(b2.gradient(), 0.1491464521);
+}
+
+

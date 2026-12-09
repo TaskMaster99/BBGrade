@@ -1,31 +1,31 @@
 #pragma once
 
-#include "engine.hpp"
+#include "engine/core.hpp"
 #include <vector>
 
 
 namespace BBGrade
 {
 template<typename  T>
-struct NeuronNode
+struct Neuron
 {
-    std::vector<std::shared_ptr<NodeValue<T>>> weights;
-    std::shared_ptr<NodeValue<T>>              bias;
+    std::vector<std::shared_ptr<Node<T>>> weights;
+    std::shared_ptr<Node<T>>              bias;
 
-    void add_weight(std::shared_ptr<NodeValue<T>> weight)
+    void add_weight(std::shared_ptr<Node<T>> weight)
     {
         weights.push_back(std::move(weight));
     }
 
-    void set_bias(std::shared_ptr<NodeValue<T>> b)
+    void set_bias(std::shared_ptr<Node<T>> b)
     {
         bias = std::move(b);
     }
 
-    NodeValue<T> weightedSum()
+    Node<T> weightedSum()
     {
         auto res = bias;
-        for( std::shared_ptr<NodeValue<T>> w : weights)
+        for( std::shared_ptr<Node<T>> w : weights)
         {
             *res = *res + *w; 
         }
@@ -34,7 +34,7 @@ struct NeuronNode
 };
 
 template<auto activationFunc, typename  T>
-NodeValue<T> activate(NeuronNode<T>& nn)
+Node<T> activate(Neuron<T>& nn)
 {
     return activationFunc(nn.weightedSum());
 }
