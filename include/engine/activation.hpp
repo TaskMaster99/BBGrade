@@ -14,6 +14,14 @@ constexpr auto identity = []<typename  T>(const Node<T>& v) -> Node<T>
     return res;
 };
 
+constexpr auto abs = []<typename  T>(const Node<T>& v) -> Node<T>
+{
+    Node<T> res                     = {std::abs(v.data()), OP::ABS};
+    res(0)                          = v.ptr;
+    res.ptr->children_count         = 1;
+    return res;
+};
+
 constexpr auto binary_step = []<typename  T>(const Node<T>& v) -> Node<T>
 {
     Node<T> res                     = {v.data() < T{0.0} ? T{0.0} : T{1.0}, OP::BIN_STEP};

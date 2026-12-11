@@ -10,12 +10,11 @@ As of now, the engine includes:
 - Basic arithmetic & activation ops: addition (`+`), subtraction (`-`), hyperbolic tangent (`tanh`) , ReLU (`relu`), SiLU (`silu`), LReLU (`lrelu`), smht (`smht`)
 - Backpropagation (`backPropagation()`) over a DAG
 - Basic `Neuron` skeleton structure representing the foundation for neural network layers
+- Completed `Layer` and `MLP` (Multi-Layer Perceptron) structures on top of `Neuron`
+- Added parameter collection and zeroing gradient utilities
 
 ## Roadmap / Next Steps
-
-- Complete `Layer` and `MLP` (Multi-Layer Perceptron) structures on top of `Neuron`
-- Expand supported operations (multiplication `*`, division `/`, power `pow`, ReLU)
-- Add parameter collection and zeroing gradient utilities
+- Benchmarking and testing a set of neural network
 
 ## Build
 
@@ -54,29 +53,74 @@ As of now, the engine includes:
 ## Example
 
 ```cpp
-    BBGrade::Node<double> x{2.0};
-    BBGrade::Node<double> w1{3.0};
-    BBGrade::Node<double> w2{-0.5};
-    BBGrade::Node<double> b1{-1.0};
-    BBGrade::Node<double> b2{1.0};
+
+    BBGrade::DataSet<double> dataset = 
+    {
+    BBGrade::X<double>{ 
+          BBGrade::Node<double>(2.0), BBGrade::Node<double>(3.0), BBGrade::Node<double>(-1.0)
+        },
+    BBGrade::X<double>{ 
+          BBGrade::Node<double>(3.0), BBGrade::Node<double>(-1.0), BBGrade::Node<double>(0.5)
+        },
+     BBGrade::X<double>{ 
+          BBGrade::Node<double>(0.5), BBGrade::Node<double>(1.0), BBGrade::Node<double>(1.0)
+        },
+     BBGrade::X<double>{ 
+          BBGrade::Node<double>(1.0), BBGrade::Node<double>(1.0), BBGrade::Node<double>(-1.0)
+        }
+    };
+
+    BBGrade::Y<double> targets = {
+        {BBGrade::Node<double>(1.0)}, {BBGrade::Node<double>(-1.0)}, {BBGrade::Node<double>(-1.0)}, {BBGrade::Node<double>(1.0)}
+    };
+
+    BBGrade::MLP<double> neural_network(3,{4, 4, 1});
+
+    auto parameters = neural_network.parameters();
+    std::println("************************************************");
+    std::println("*            Neural Network Info               *");            
+    std::println("************************************************");
+    std::println("Total Layer           :: {}", neural_network.layers.size());
+    std::println("Input  Layer size     :: {}", neural_network.layers.front().neurons.front().weights.size());
+    std::println("Total of Hidden Layer :: {}", 2);
+    std::println("Hidden Layer size     :: {}", 4);
+    std::println("Output Layer size     :: {}", neural_network.layers.back().neurons.size());
+    std::println("Total parameters      :: {}", parameters.size());
+    std::println("************************************************");
+
+    //I'm using Mean Absolute Error Loss Function on the gradient Descent
+    BBGrade::Y<double> ypred = BBGrade::gradientDescent(neural_network, dataset, targets, 500);
 
 
-    auto f = BBGrade::sigmoid(BBGrade::relu(x*w1+b1)*w2+b2);
-    BBGrade::backPropagation<double>(f);
+    for(std::size_t j = 0; j < dataset.size(); ++j)
+    {
+        std::println("Target: {} | Prediction: {}", targets[j][0].data(), ypred[j][0].data());
+    }
 
 ```
 
-This defines the mathematical expression $f(x,w1,w2,b1,b2) = sigmoid(relu(x*w1+b1)w2+b2)$.
+### Result
 
-Save the computation graph to a JSON file:
+```
+************************************************
+*            Neural Network Info               *
+************************************************
+Total Layer           :: 3
+Input  Layer size     :: 3
+Total of Hidden Layer :: 2
+Hidden Layer size     :: 4
+Output Layer size     :: 1
+Total parameters      :: 41
+************************************************
+Target: 1  | Prediction:  0.9582104306031036
+Target: -1 | Prediction: -0.9199677586112234
+Target: -1 | Prediction: -0.9342025834858394
+Target: 1  | Prediction:  0.9216810877799856
 
-```cpp
-toJson<double>(f);
 ```
 
-Then render the DAG representation of the graph:
 
-![Computation DAG](img/nn.png)
+<img src="img/nn.png" alt="Computation DAG" width="2000" height="200">
 
 ## Inspiration & Notes
 

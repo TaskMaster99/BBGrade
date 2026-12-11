@@ -1,2 +1,4 @@
 build
 graph/*.json
+plot/graph_trace_dag.py
+plot/graph_trace_pro.py
